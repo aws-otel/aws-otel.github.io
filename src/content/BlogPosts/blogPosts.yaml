@@ -6,6 +6,13 @@ description:
 path: /blog
 
 blogs:
+  - title: "AWS Distro for OpenTelemetry Lambda Layers that contains ADOT Collector extension for Lambda v0.166.0 are now available"
+    author: "Pavan Sai Vasireddy"
+    date: "15-December-2026"
+    body:
+      "The ADOT Collector Lambda layer now distributes ADOT Collector extension for Lambda v0.166.0 (OTel Collector v0.166.0) with new layers supporting AMD64 and ARM64 Lambda functions, remediating security vulnerabilities"
+    link: "/docs/ReleaseBlogs/aws-distro-for-opentelemetry-lambda-layer-v0.166.0"
+
   - title: "AWS Distro for OpenTelemetry EKS Add-on v0.158.0-eksbuild.2 is now available"
     author: "Bhavya Gupta"
     date: "06-November-2026"
