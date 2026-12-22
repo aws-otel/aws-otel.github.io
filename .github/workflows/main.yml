@@ -15,13 +15,15 @@ on:
 jobs:
   publish-smoke-test:
     runs-on: ubuntu-22.04
+    permissions:
+        contents: write
     steps:
       - uses: actions/checkout@v4.1.7
       - uses: enriikke/gatsby-gh-pages-action@v2
         env:
           GH_API_KEY: ${{ secrets.GITHUB_TOKEN }}
         with:
-          access-token: ${{ secrets.demo }}
+          access-token: x-access-token:${{ secrets.GITHUB_TOKEN }}
           deploy-branch: smoke-test
   verify-smoke-test:
     runs-on: ubuntu-22.04
@@ -68,7 +70,7 @@ jobs:
           ref: gh-pages
       - name: merge commit push
         env:
-          GITHUB_TOKEN: ${{ secrets.demo }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --global user.name 'Gatsby Publish Workflow'
           git config --global user.email 'gatsby-publish-workflow@users.noreply.github.com'
