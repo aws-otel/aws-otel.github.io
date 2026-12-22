@@ -1,0 +1,66 @@
+---
+title: 'AWS Distro for OpenTelemetry v0.52.0'
+description:
+    This blog post is the release announcement for ADOT Collector v0.52.0
+---
+
+import SectionSeparator from "components/MdxSectionSeparator/sectionSeparator.jsx"
+
+<SectionSeparator />
+
+[AWS Distro for OpenTelemetry (ADOT)](https://aws-otel.github.io/) Collector v0.52.0 is now available.
+You can download the latest [ADOT Collector image](https://gallery.ecr.aws/aws-observability/aws-otel-collector) from the
+[Amazon Elastic Container Registry (Amazon ECR)](https://aws.amazon.com/ecr/) Public Gallery.
+
+<SectionSeparator />
+
+**Release Highlights**
+
+* Updated OpenTelemetry Collector dependencies to `v0.167.0`
+* Updated OpenTelemetry Collector contrib dependencies to `v0.167.0`
+* Upgrade Go to `1.26.12` and update other dependencies to their latest patch releases
+
+**Breaking Changes**
+
+This release moves the OpenTelemetry Collector from `v0.158.0` to `v0.167.0`. Some upstream changes in that range can stop an old configuration from starting, or change the data you get. Check your configuration against the list below before you upgrade.
+
+* **Kafka exporter and receiver:** old settings were removed. Use `tls` instead of `auth::tls` and `auth::plain_text`, and `group_rebalance_strategies` instead of `group_rebalance_strategy`. `resolve_canonical_bootstrap_servers_only` and `auth::sasl::version` are no longer accepted, and you can no longer set both `auth::sasl` and `auth::kerberos`.
+* **Kafka receiver:** use `partition_processing::max_prefetch::batches` instead of `partition_processing::max_buffered_batches`. The default for `metadata::retry::max` is now 20 instead of 3.
+* **Kubernetes attributes processor:** remove `deployment_name_from_replicaset` from your configuration. The processor's own telemetry metrics now use the new names by default.
+* **HTTP client settings** (for example the OTLP/HTTP and Prometheus remote write exporters): the flat keep-alive settings moved into a `keepalive` section. For example, `idle_conn_timeout` is now `keepalive::idle_conn_timeout`, and `disable_keep_alives: true` is now `keepalive::enabled: false`. A configuration that still uses the old flat settings will not start.
+* **TLS server settings** (for example the OTLP receiver): a server that sets `ca_file` or `ca_pem` without `client_ca_file` is now rejected. Set `client_ca_file` to verify client certificates. You can turn this check off for now by disabling the `pkg.configtls.ValidateServerCAFile` feature gate.
+* **Filter processor:** the old `include` and `exclude` match settings were removed. Use OTTL conditions instead. The configurations bundled with the ADOT Collector already use OTTL conditions. The `processor.filter.defaultErrorModeIgnore` feature gate was removed.
+* **OTTL:** the `Base64Decode` function was removed. Use `Decode` with the `base64` encoding instead.
+* **Prometheus exporter:** `add_metric_suffixes` was removed. Use `translation_strategy` instead, for example `translation_strategy: UnderscoreEscapingWithoutSuffixes` in place of `add_metric_suffixes: false`. Remove the `exporter.prometheusexporter.DisableAddMetricSuffixes` feature gate from `--feature-gates`.
+* **Prometheus exporter and remote write exporter:** leading and repeated underscores in label names are now kept. `target_info` now also keeps `service.name`, `service.namespace` and `service.instance.id` as labels. To keep the old `target_info` labels for now, pass `--feature-gates=-pkg.prometheus.KeepIdentifyingResourceAttributes`.
+* **Prometheus receiver:** `server.address`, `server.port` and `url.scheme` now come from the scraped target, and `server.address` is left out for local addresses. To keep the old behavior for now, pass `--feature-gates=-receiver.prometheus.UseTargetUrlForServerAddress`. The `__scheme__` and `__metrics_path__` labels are now kept on data points.
+* **Filelog receiver:** `ordering_criteria::top_n: 0` now matches all files. Set `top_n: 1` to keep the old behavior.
+* **Persistent sending queue:** a queue last written by a collector older than `v0.130.0`, and not opened by a newer one since, now starts empty.
+* **Resource detection processor:** some `gcp` detector values changed. Cloud Run functions report `cloud.platform: gcp_cloud_run`, `host.type` on GCE holds only the machine type, and `gcp.cloud_run.job.task_index` is an integer.
+* **SignalFx exporter:** traces support was removed; use the OTLP exporter to send traces. Some metrics are no longer produced by the default translation rules.
+* **Datadog exporter:** exporter-level batching is now on by default.
+* **Batch processor:** the batch processor is deprecated. Existing pipelines keep working and log a warning at startup.
+
+For the full list of changes, see the [ADOT Collector v0.52.0 release notes](https://github.com/aws-observability/aws-otel-collector/releases/tag/v0.52.0), the [OpenTelemetry Collector changelog](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.167.0/CHANGELOG.md) and the [OpenTelemetry Collector Contrib changelog](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.167.0/CHANGELOG.md).
+
+**Download**
+
+Detailed technical documentation is available on the [ADOT developer site](https://aws-otel.github.io/),
+and you can [download the distribution](https://aws-otel.github.io/download) from
+[GitHub](https://github.com/aws-observability/aws-otel-collector/releases/tag/v0.52.0).
+You can also download the latest [ADOT Collector image](https://gallery.ecr.aws/aws-observability/aws-otel-collector)
+from the [Amazon Elastic Container Registry (Amazon ECR)](https://aws.amazon.com/ecr/) Public Gallery.
+
+To learn more about how to use AWS Distro for OpenTelemetry (ADOT) to collect data for your observability solution,
+check out the hands-on [AWS Observability workshop](https://observability.workshop.aws/en/adot.html).
+Please file an [issue](https://github.com/aws-observability/aws-otel-community/issues) if you have any
+questions about the distribution, features, or its components.
+
+We also welcome you to participate in the [OpenTelemetry project](https://github.com/open-telemetry).
+The project was [approved for incubation](https://www.cncf.io/blog/2021/08/26/opentelemetry-becomes-a-cncf-incubating-project/) status
+in August 2021 by the Cloud Native Computing Foundation Technical Oversight Committee (CNCF TOC). Learn more about
+[AWS Distro for OpenTelemetry](https://aws.amazon.com/blogs/opensource/category/management-tools/aws-distro-for-opentelemetry/) on the
+[AWS Open Source Blog](https://aws.amazon.com/blogs/opensource/category/management-tools/aws-distro-for-opentelemetry/), where we announced
+the distribution's [general availability for tracing](https://aws.amazon.com/blogs/opensource/aws-distro-for-opentelemetry-is-now-ga-for-tracing/) in September 2021
+, [general availability for metrics](https://aws.amazon.com/blogs/opensource/aws-distro-for-opentelemetry-is-now-generally-available-for-metrics/) in May 2022 and
+and the [general availability for logs](https://aws.amazon.com/about-aws/whats-new/2023/11/logs-support-aws-distro-opentelemetry/) in Nov 2023
