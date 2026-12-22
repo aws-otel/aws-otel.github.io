@@ -64,6 +64,7 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
         contents: write
+        pages: write
     steps:
       - uses: actions/checkout@v4.1.7
         with:
@@ -77,3 +78,7 @@ jobs:
           git fetch --all
           git reset --hard origin/smoke-test
           git push -f origin gh-pages
+      - name: Request Pages build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds
